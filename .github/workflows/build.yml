@@ -24,23 +24,18 @@ jobs:
         with:
           node-version: 22
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-
-      - name: Check Expo configuration
-        run: npx expo config --type public
-
       - name: Setup Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: 17
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept Android SDK Licenses
-        run: yes | sdkmanager --licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
+          yes | sdkmanager --licenses
 
       - name: Install Android SDK packages
         run: |
@@ -48,12 +43,16 @@ jobs:
           sdkmanager "platforms;android-35"
           sdkmanager "build-tools;35.0.0"
 
-      - name: Prebuild Android
-        run: npx expo prebuild --platform android --clean
+      - name: Install npm dependencies
+        run: npm install
 
-      - name: Build APK
-        working-directory: android
+      - name: Check Expo configuration
+        run: npx expo config --type public
+
+      - name: Build Android APK
         run: |
+          npx expo prebuild --platform android --clean
+          cd android
           chmod +x gradlew
           ./gradlew assembleRelease
 
@@ -63,3 +62,4 @@ jobs:
           name: AI-BY-TAKELE-APK
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+          
