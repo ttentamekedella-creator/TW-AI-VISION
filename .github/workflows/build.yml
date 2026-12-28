@@ -19,7 +19,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -31,7 +30,7 @@ jobs:
         run: npm install
 
       - name: Expo prebuild
-        run: npx expo prebuild --platform android
+        run: npx expo prebuild --platform android --non-interactive
 
       - name: Build APK
         run: |
@@ -44,3 +43,4 @@ jobs:
         with:
           name: AI-BY-TAKELE-APK
           path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
